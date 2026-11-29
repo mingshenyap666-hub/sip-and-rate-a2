@@ -2,9 +2,19 @@
 
 An English coffee-review application for INT1059 Assessments 2 and 3. Built on the lecturer's React + PHP + MariaDB starter and adapted to the team's Sip & Rate Figma design.
 
-## Deployed update — 23 November 2026
+## Final source version — 29 November 2026
 
-The `fix/discover-suburb-loading` branch contains the team's navigation and loading fixes and is **deployed** at [sipratemingshen26.alwaysdata.net](https://sipratemingshen26.alwaysdata.net/). It builds on the A3 branch; `main` remains unchanged pending team review.
+**Use [main](https://github.com/mingshenyap666-hub/sip-and-rate-a2/tree/main) for the accepted A3 source and final submission.** The deployed branch, `fix/discover-suburb-loading`, was merged into `main` through [PR #2](https://github.com/mingshenyap666-hub/sip-and-rate-a2/pull/2). Merge commit: `c2ba7644d3babdd6f5e065ccb2dd282d7f9607d5`.
+
+Ming Shen confirmed that the team's testing and changes were complete and authorised the merge on 29 November. Before merging, the source matched reviewed head `f2c4245469be4472cb50ef4648c0bf9e9b0f99e9`; `npm run build:hosting` (TypeScript, Vite and hosting packaging), `npm run lint`, and `git diff --check` passed. GitHub reported the pull request as mergeable with no conflicts.
+
+The live website remains [sipratemingshen26.alwaysdata.net](https://sipratemingshen26.alwaysdata.net/), running the application deployed from `fix/discover-suburb-loading` on 23 November. This merge and README update did not redeploy the host, switch its checkout, import SQL or change live data. The merged application code is the same as that deployed branch.
+
+The dated entries below are historical development and verification records. Their pending-review statements describe those earlier checkpoints; team acceptance and this merge are recorded above. The full API/browser suite was not rerun for the merge, and no additional technical test results are implied by the team's acceptance. Assessment upload is a separate step.
+
+## Historical deployment update — 23 November 2026
+
+The `fix/discover-suburb-loading` branch contains the team's navigation and loading fixes and is **deployed** at [sipratemingshen26.alwaysdata.net](https://sipratemingshen26.alwaysdata.net/). It built on the A3 branch; at that checkpoint, `main` remained unchanged pending team review.
 
 - Replaced the decorative Discover arrow/link with an actual React Bootstrap dropdown: All cafés and Browse by suburb. Suburb names are loaded from the existing café API, deduplicated and sorted.
 - Selecting a suburb opens a shareable `/cafes?suburb=...` URL and filters the complete API result by exact suburb. Search and coffee-style changes retain the suburb; Clear filters and All cafés reset it. No PHP or database migration is required. If API pagination is introduced later, move this filtering to the server.
@@ -12,9 +22,9 @@ The `fix/discover-suburb-loading` branch contains the team's navigation and load
 - Added responsive dropdown styling and kept React Bootstrap's keyboard and outside-click handling.
 - Validation: TypeScript/Vite production build, hosting packaging and Oxlint passed. On the live website, checked the eight sorted suburb options, Fitzroy returning Little Ritual Coffee, search retaining the selected suburb, combined search/style/suburb filters, a genuine empty result, Clear filters restoring all eight cafés, browser Back/Forward, Enter/Escape and outside-click menu dismissal. Observed the new loading message during a real request. Checked menu display and suburb selection at a 390 px viewport. These focused checks do not replace independent team acceptance.
 
-Deployment: built locally, uploaded the frontend archive through SSH and verified its SHA-256 checksum. Backed up the previous `index.html` outside the public directory, copied new assets first, then atomically replaced `index.html`. Preserved old assets, the database, private `.env` and PHP backend. Switched the server source checkout to `fix/discover-suburb-loading`. No database import or migration was run. Remaining checks: physical mobile/touch devices, other browsers, complete keyboard navigation, controlled slow-network/API-error cases and independent team acceptance. Do not merge A3 into `main` until team review is complete.
+Deployment: built locally, uploaded the frontend archive through SSH and verified its SHA-256 checksum. Backed up the previous `index.html` outside the public directory, copied new assets first, then atomically replaced `index.html`. Preserved old assets, the database, private `.env` and PHP backend. Switched the server source checkout to `fix/discover-suburb-loading`. No database import or migration was run. Remaining checks: physical mobile/touch devices, other browsers, complete keyboard navigation, controlled slow-network/API-error cases and independent team acceptance. At this checkpoint, the final merge was awaiting team review; see the 29 November update above.
 
-## Current status — 23 November 2026
+## Historical status — 23 November 2026
 
 This README records the development work prepared by Ming Shen, explains how teammates can run the current version, and separates completed deployment from the team's remaining acceptance and submission work.
 
@@ -30,7 +40,7 @@ This README records the development work prepared by Ming Shen, explains how tea
 | Deployment files | PHP-hosting package deployed; production Docker remains a prepared alternative |
 | Assessment submission | Report, live demonstration/code viva and final submission still require team preparation |
 
-**Open the [deployed branch](https://github.com/mingshenyap666-hub/sip-and-rate-a2/tree/fix/discover-suburb-loading) to see the current work. The default `main` branch does not contain these A3 updates yet.** This branch includes the original A3 work plus the Discover/loading fixes. The next step is for teammates to test it, report issues and agree on the final merge after fixes.
+The [deployed branch](https://github.com/mingshenyap666-hub/sip-and-rate-a2/tree/fix/discover-suburb-loading) preserves the 23 November checkpoint, including the original A3 work and Discover/loading fixes. At that time, team review and the final merge were pending. **For the accepted source after the 29 November merge, use `main`.**
 
 ## Development work completed, step by step
 
@@ -99,7 +109,7 @@ Uploaded the A3 implementation, deployment instructions and test results to the 
 
 ### 12. Deploy the Discover dropdown and loading fix
 
-Completed the 23 November update described at the top of this README. The live site now supports Browse by suburb from Discover and shows a loading message before result counts. Deployed only the compiled frontend, kept a rollback copy of the previous index, and checked the live interactions. The separate fix branch is the current review/deployment branch; neither it nor A3 has been merged into `main`.
+Completed the 23 November update described at the top of this README. The live site now supports Browse by suburb from Discover and shows a loading message before result counts. Deployed only the compiled frontend, kept a rollback copy of the previous index, and checked the live interactions. At that checkpoint, the separate fix branch was the review/deployment branch and had not yet been merged into `main`. The merge was completed on 29 November through PR #2.
 
 ## What works
 
@@ -118,7 +128,7 @@ This is a working application with a real database, not a static Figma export. T
 For a new checkout:
 
 ```sh
-git clone --branch fix/discover-suburb-loading https://github.com/mingshenyap666-hub/sip-and-rate-a2.git
+git clone --branch main https://github.com/mingshenyap666-hub/sip-and-rate-a2.git
 cd sip-and-rate-a2
 ```
 
@@ -126,8 +136,8 @@ If you already have a checkout, save or commit your own work before switching br
 
 ```sh
 git fetch origin
-git switch fix/discover-suburb-loading
-git pull --ff-only origin fix/discover-suburb-loading
+git switch main
+git pull --ff-only origin main
 ```
 
 If Git refuses the pull or reports conflicts, preserve your local work and resolve the branch state before continuing; do not force-reset your changes.
@@ -253,14 +263,16 @@ Build on a development computer, not on the 256 MB free host. The packaging scri
 
 ## Team branch and merge workflow
 
-For additional work, create a separate feature branch from the current A3 branch:
+For additional work after acceptance, create a separate feature branch from the latest `main`:
 
 ```sh
-git switch fix/discover-suburb-loading
+git fetch origin
+git switch main
+git pull --ff-only origin main
 git switch -c feature/your-change
 ```
 
-Commit and push your work, then open a pull request targeting `fix/discover-suburb-loading` while this deployed update is under review. Explain what changed and how it was checked. After hosted testing and fixes, open the final A3 pull request to `main` and agree on a reviewer/merger within the team. The deployed version and `main` are not automatically the same version.
+Commit and push your work, then open a pull request targeting `main`. Explain what changed and how it was checked, and agree on a reviewer/merger within the team. The accepted A3 deployment branch was merged through PR #2. Later changes to `main` do not automatically update the live website; deployment remains a separate operation.
 
 ## Export the database
 
@@ -302,10 +314,10 @@ The repository excludes local passwords, installed dependencies and disposable t
 
 ## Before submission
 
-The team still needs to:
+Use this checklist when preparing the actual submission:
 
 1. Keep the hosted HTTPS site available through marking and record the exact accepted Git commit in the report.
-2. Test the hosted branch, fix reported issues and merge the accepted A3 version into `main`.
+2. Use the accepted `main` source. Team completion was confirmed by Ming Shen and PR #2 was merged on 29 November; check any later changes separately.
 3. Prepare the **full source ZIP**, clean SQL and README. Include source, configuration and assets, not only `dist/` or `hosting/`. Exclude `.env`, installed dependencies and disposable QA files.
 4. Complete the required **450–550-word English PDF report** with team names/IDs, actual contributions, the website URL and the public GitHub repository link.
 5. Prepare the live demonstration and each member's explanation of the code. Confirm the final deadline and submission instructions in the assessment brief and Canvas.
