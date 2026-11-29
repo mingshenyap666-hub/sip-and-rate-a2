@@ -1,5 +1,45 @@
 # Verification record
 
+## Hosted A3 checks: 17 November 2026
+
+Live URL: https://sipratemingshen26.alwaysdata.net/
+
+- Alwaysdata Free, PHP 8.4, MariaDB 11.8, Apache routing and Force HTTPS configured.
+- Clean SQL imported: eight cafes and eight seeded reviews. The private environment file is outside the document root with owner-only permissions.
+- Local TypeScript/Vite build and hosting packaging passed; uploaded compiled assets passed a SHA-256 comparison.
+- Hosted HTTP checks passed: `/api/health`, database access, HTTP-to-HTTPS redirect, direct `/account` and `/cafes/1` routes, Secure/HttpOnly/SameSite cookie flags, and private-file protection.
+- A first-visit registration failure exposed competing anonymous session cookies. Application fix `97e364b` makes public cafe/health reads stateless while retaining sessions and CSRF for protected routes.
+- Focused hosted regression checks passed: three anonymous public endpoints send no replacement cookie; public data preserves the session CSRF token; a mutation without CSRF still returns 403.
+- Browser checks passed: registration, login retained after refresh, saving/unsaving, saved-page persistence, and review creation/editing/deletion with updated ratings. Temporary review content was removed.
+
+The earlier 140-assertion result below is a pre-deployment baseline, not a claim that the full suite was rerun against the public database. Independent team acceptance, email/password form journeys, physical devices/other browser engines, and Docker validation remain open. Use `TEAM-TESTING.md` to record those outcomes.
+
+## A3 pre-deployment record: 17 November 2026
+
+Based on `main` commit `d257b41`, including the team's merged review-rating display changes.
+
+| Check | Executed result |
+| --- | --- |
+| TypeScript/Vite production build and hosting packaging | Passed (`npm run build:hosting`) |
+| Oxlint | Passed |
+| PHP syntax | Passed for backend and API entry files |
+| Actual PHP/Apache/MariaDB integration | 140 assertions passed using PHP 8.4.27, Apache 2.4 and MariaDB 11.8.6 in a disposable local runtime |
+| New account flows | Current-password validation, duplicate email rejection, email/password updates, CSRF rotation, old credentials rejected, other sessions invalidated, account/review/favourite preservation and credential-change throttling passed |
+| Production URL routing | `/`, `/account`, `/cafes/1` and `/favourites` returned the built application through Apache |
+| Private source/credential paths | `.env`, backend PHP source and SQL were not served as downloadable content |
+| Clean SQL import | Imported successfully into the disposable MariaDB database |
+| Public pages in a real browser | Passed search, empty state, Cold brew filter, shuffle, detail/rating display, guest redirects, required fields and missing-page recovery; see `QA-RESULTS.md` |
+| Narrow public-page layouts | Checked the actual app in 390 px and 768 px frames; no page overflow on the covered pages; not physical-device testing |
+| Signed-in account UI and full browser journeys | Not executed in this browser run; API coverage does not replace this acceptance check |
+| Production Docker image/Compose execution | Configuration prepared; not executed in this environment |
+| Stable public hosting / HTTPS | Not deployed; requires the team's hosting account and actual URL |
+
+The new tests ran against the packaged PHP-hosting directory, not a mock API. All test identities and credentials remained in an ignored, disposable validation environment. No schema migration is needed. The deployment files retain PHP 8.3 and MariaDB 10.11 as their configured versions; the new API tests used the locally available newer versions above, so container validation is still a separate pending check.
+
+See `QA-RESULTS.md` for the 17 November pre-deployment results and the footer correction. Follow `TEAM-TESTING.md` on the actual host before recording final acceptance. The 19 manual cases are not marked passed in advance.
+
+## Original A2 verification
+
 Verified on 26 October 2026. This record distinguishes executed checks from setup paths that still need a team check.
 
 | Check                                                  | Result                                                                                         |

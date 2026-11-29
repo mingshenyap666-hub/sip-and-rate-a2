@@ -6,16 +6,21 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 ini_set('display_errors', '0');
-ini_set('session.use_strict_mode', '1');
-ini_set('session.gc_maxlifetime', '604800');
-session_name('siprate_session');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => getenv('SECURE_COOKIES') === '1', 'httponly' => true, 'samesite' => 'Lax']);
-if (!session_start()) respond(['error' => 'Session storage is unavailable. Please contact the site administrator.'], 503);
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+$method = $_SERVER['REQUEST_METHOD'];
+$path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+// Public reads must not issue a competing session cookie while /auth/me loads.
+// Otherwise a first visit can pair one session's cookie with another's CSRF token.
+$publicRead = $method === 'GET' && ($path === '/api/health' || preg_match('#^/api/cafes(?:/|$)#', $path));
+if (!$publicRead) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.gc_maxlifetime', '604800');
+    session_name('siprate_session');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => getenv('SECURE_COOKIES') === '1', 'httponly' => true, 'samesite' => 'Lax']);
+    if (!session_start()) respond(['error' => 'Session storage is unavailable. Please contact the site administrator.'], 503);
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
 
 try {
-    $method = $_SERVER['REQUEST_METHOD'];
-    $path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
     if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) throw new ApiError(405, 'Method not allowed.');
     if ($method !== 'GET' && !hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) throw new ApiError(403, 'Your session changed. Refresh the page and try again.');
 
@@ -105,6 +110,34 @@ try {
         $user = requireUser(); $name = field(body(), 'name', 2, 80);
         query('UPDATE `User` SET Name=? WHERE UserID=?', [$name, $user['id']]);
         respond(['user' => user()]);
+    }
+    if ($path === '/api/account/email' && $method === 'PUT') {
+        $user = requireUser(); $data = body();
+        $email = strtolower(field($data, 'email', 3, 254));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new ApiError(422, 'Please enter a valid email address.');
+        $account = currentAccount($user, $data);
+        if ($email === $account['Email']) throw new ApiError(422, 'Please enter a different email address.');
+        try {
+            $updated = query('UPDATE Account SET Email=? WHERE AccountID=? AND Password=? AND Email=?', [$email, $account['AccountID'], $account['Password'], $account['Email']]);
+        } catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) === 1062) throw new ApiError(409, 'An account with this email already exists.');
+            throw $e;
+        }
+        if ($updated->rowCount() !== 1) throw new ApiError(409, 'Your account changed in another session. Please log in again.');
+        signIn($user['id'], $_SESSION['remember'] ?? false);
+        respond(['user' => user(), 'csrf' => $_SESSION['csrf']]);
+    }
+    if ($path === '/api/account/password' && $method === 'PUT') {
+        $user = requireUser(); $data = body();
+        $password = $data['newPassword'] ?? '';
+        if (!is_string($password) || strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) throw new ApiError(422, 'New password must be 8 to 72 bytes.');
+        if ($password !== ($data['confirmPassword'] ?? null)) throw new ApiError(422, 'The new passwords do not match.');
+        $account = currentAccount($user, $data);
+        if (password_verify($password, $account['Password'])) throw new ApiError(422, 'Choose a different password from your current one.');
+        $updated = query('UPDATE Account SET Password=? WHERE AccountID=? AND Password=? AND Email=?', [password_hash($password, PASSWORD_BCRYPT), $account['AccountID'], $account['Password'], $account['Email']]);
+        if ($updated->rowCount() !== 1) throw new ApiError(409, 'Your account changed in another session. Please log in again.');
+        signIn($user['id'], $_SESSION['remember'] ?? false);
+        respond(['user' => user(), 'csrf' => $_SESSION['csrf']]);
     }
     if ($path === '/api/reviews/mine' && $method === 'GET') {
         $user = requireUser();
